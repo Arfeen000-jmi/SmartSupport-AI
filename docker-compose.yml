@@ -1,0 +1,27 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports: ["27017:27017"]
+    volumes: ["mongo_data:/data/db"]
+  ml:
+    build: ./ml-service
+    ports: ["8000:8000"]
+  backend:
+    build: ./backend
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/smartsupport
+      JWT_SECRET: change-this-development-secret
+      ML_URL: http://ml:8000
+      CLIENT_URL: http://localhost:3000
+    ports: ["5001:5000"]
+    depends_on: [mongo, ml]
+  frontend:
+    build: ./frontend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:5001/api
+    ports: ["3000:3000"]
+    depends_on: [backend]
+volumes:
+  mongo_data:
